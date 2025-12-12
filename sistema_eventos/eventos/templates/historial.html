@@ -1,0 +1,154 @@
+<!-- templates/historial.html -->
+{% extends 'base.html' %}
+
+{% block title %}Historial de Eventos{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header-historial {
+        background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 0.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 15px rgba(48, 207, 208, 0.3);
+    }
+    
+    .timeline {
+        position: relative;
+        padding: 2rem 0;
+    }
+    
+    .timeline::before {
+        content: '';
+        position: absolute;
+        left: 50px;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: #e3e6f0;
+    }
+    
+    .timeline-item {
+        position: relative;
+        padding-left: 100px;
+        margin-bottom: 2rem;
+    }
+    
+    .timeline-icon {
+        position: absolute;
+        left: 32px;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.25rem;
+        z-index: 1;
+        box-shadow: 0 0 0 4px white;
+    }
+    
+    .timeline-icon.creacion {
+        background: linear-gradient(135deg, #1cc88a 0%, #17a673 100%);
+    }
+    
+    .timeline-icon.modificacion {
+        background: linear-gradient(135deg, #f6c23e 0%, #e8a60d 100%);
+    }
+    
+    .timeline-icon.eliminacion {
+        background: linear-gradient(135deg, #e74a3b 0%, #d32f2f 100%);
+    }
+    
+    .timeline-icon.duplicacion {
+        background: linear-gradient(135deg, #36b9cc 0%, #2c9faf 100%);
+    }
+    
+    .timeline-content {
+        background: white;
+        border-radius: 0.75rem;
+        padding: 1.5rem;
+        box-shadow: 0 0.15rem 1.75rem 0 rgba(58,59,69,0.15);
+        transition: all 0.3s;
+    }
+    
+    .timeline-content:hover {
+        transform: translateX(5px);
+        box-shadow: 0 0.5rem 2rem 0 rgba(58,59,69,0.25);
+    }
+    
+    .timeline-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header-historial">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1><i class="bi bi-clock-history"></i> Historial de Eventos</h1>
+            <p class="mb-0">Registro completo de todas las acciones realizadas</p>
+        </div>
+        <div class="text-end">
+            <div style="font-size: 2rem; font-weight: 700;">{{ historial|length }}</div>
+            <small>Registros</small>
+        </div>
+    </div>
+</div>
+
+<div class="timeline">
+    {% for item in historial %}
+    <div class="timeline-item">
+        <div class="timeline-icon {{ item.accion }}">
+            {% if item.accion == 'creacion' %}
+            <i class="bi bi-plus-lg"></i>
+            {% elif item.accion == 'modificacion' %}
+            <i class="bi bi-pencil-fill"></i>
+            {% elif item.accion == 'eliminacion' %}
+            <i class="bi bi-trash-fill"></i>
+            {% else %}
+            <i class="bi bi-files"></i>
+            {% endif %}
+        </div>
+        
+        <div class="timeline-content">
+            <div class="timeline-header">
+                <div>
+                    <h5 class="mb-0">{{ item.evento_titulo }}</h5>
+                    <span class="badge bg-{% if item.accion == 'creacion' %}success{% elif item.accion == 'modificacion' %}warning{% elif item.accion == 'eliminacion' %}danger{% else %}info{% endif %}">
+                        {{ item.get_accion_display }}
+                    </span>
+                </div>
+                <small class="text-muted">
+                    <i class="bi bi-clock"></i> {{ item.fecha|date:"d/m/Y H:i" }}
+                </small>
+            </div>
+            
+            <p class="mb-2 text-muted">{{ item.descripcion }}</p>
+            
+            <div class="d-flex gap-2 align-items-center">
+                <i class="bi bi-person-circle text-primary"></i>
+                <small><strong>Por:</strong> {{ item.usuario.username }}</small>
+                {% if item.evento_id %}
+                <span class="ms-auto badge bg-secondary">ID: {{ item.evento_id }}</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="card border-0 shadow-sm">
+        <div class="card-body text-center py-5">
+            <i class="bi bi-inbox" style="font-size: 5rem; opacity: 0.3;"></i>
+            <h4 class="mt-3">No hay registros en el historial</h4>
+            <p class="text-muted">Las acciones realizadas aparecerán aquí</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

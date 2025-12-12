@@ -1,0 +1,341 @@
+<!-- templates/panel_eventos.html -->
+{% extends 'base.html' %}
+
+{% block title %}Mis Eventos{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header-eventos {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 0.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 15px rgba(79, 172, 254, 0.3);
+    }
+    
+    .page-header-eventos h1 {
+        font-size: 1.75rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+    
+    .evento-card {
+        border: none;
+        border-radius: 1rem;
+        overflow: hidden;
+        transition: all 0.3s;
+        box-shadow: 0 0.15rem 1.75rem 0 rgba(58,59,69,0.15);
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .evento-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 1rem 3rem rgba(0,0,0,.175);
+    }
+    
+    .evento-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 1.5rem;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .evento-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        animation: pulse 3s ease-in-out infinite;
+    }
+    
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+    }
+    
+    .evento-header h5 {
+        margin: 0;
+        font-weight: 700;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .evento-body {
+        padding: 1.5rem;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .evento-description {
+        color: #5a5c69;
+        margin-bottom: 1.5rem;
+        line-height: 1.6;
+        flex: 1;
+    }
+    
+    .evento-info {
+        background: #f8f9fc;
+        padding: 1rem;
+        border-radius: 0.5rem;
+        margin-bottom: 1rem;
+    }
+    
+    .evento-info-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid #e3e6f0;
+    }
+    
+    .evento-info-item:last-child {
+        border-bottom: none;
+    }
+    
+    .evento-info-item i {
+        font-size: 1.25rem;
+        width: 24px;
+        text-align: center;
+    }
+    
+    .evento-info-item .text-primary {
+        color: #4e73df !important;
+    }
+    
+    .evento-info-item .text-danger {
+        color: #e74a3b !important;
+    }
+    
+    .evento-info-item .text-success {
+        color: #1cc88a !important;
+    }
+    
+    .evento-footer {
+        padding: 1rem 1.5rem;
+        background: #f8f9fc;
+        border-top: 1px solid #e3e6f0;
+    }
+    
+    .btn-inscribir {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        border: none;
+        color: white;
+        font-weight: 600;
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.5rem;
+        transition: all 0.3s;
+        box-shadow: 0 4px 15px rgba(79, 172, 254, 0.3);
+    }
+    
+    .btn-inscribir:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(79, 172, 254, 0.4);
+        color: white;
+    }
+    
+    .btn-inscrito {
+        background: linear-gradient(135deg, #1cc88a 0%, #17a673 100%);
+        border: none;
+        color: white;
+        font-weight: 600;
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.5rem;
+        cursor: default;
+    }
+    
+    .progress-ring {
+        display: inline-block;
+        margin-left: auto;
+    }
+    
+    .progress-ring-circle {
+        transition: stroke-dashoffset 0.35s;
+        transform: rotate(-90deg);
+        transform-origin: 50% 50%;
+    }
+    
+    .empty-state-eventos {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: #858796;
+    }
+    
+    .empty-state-eventos i {
+        font-size: 5rem;
+        margin-bottom: 1.5rem;
+        opacity: 0.3;
+    }
+    
+    .filter-tabs {
+        background: white;
+        border-radius: 0.5rem;
+        padding: 0.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 0.15rem 1.75rem 0 rgba(58,59,69,0.15);
+    }
+    
+    .filter-tab {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        background: transparent;
+        color: #858796;
+        font-weight: 600;
+        border-radius: 0.35rem;
+        transition: all 0.3s;
+    }
+    
+    .filter-tab:hover {
+        background: #f8f9fc;
+        color: #4e73df;
+    }
+    
+    .filter-tab.active {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+    
+    .badge-capacidad {
+        padding: 0.5rem 1rem;
+        border-radius: 2rem;
+        font-weight: 600;
+        font-size: 0.85rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header-eventos">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1><i class="bi bi-calendar-heart"></i> Eventos Disponibles</h1>
+            <p class="mb-0">Descubre y únete a eventos increíbles</p>
+        </div>
+        <div class="text-end">
+            <div style="font-size: 2rem; font-weight: 700;">{{ eventos|length }}</div>
+            <small>Eventos activos</small>
+        </div>
+    </div>
+</div>
+
+
+<!-- Grid de Eventos -->
+<div class="row">
+    {% for evento in eventos %}
+    <div class="col-lg-4 col-md-6 mb-4">
+        <div class="card evento-card">
+            <div class="evento-header">
+                <h5>{{ evento.titulo }}</h5>
+            </div>
+            
+            <div class="evento-body">
+                <p class="evento-description">
+                    {{ evento.descripcion|truncatewords:25 }}
+                </p>
+                
+                <div class="evento-info">
+                    <div class="evento-info-item">
+                        <i class="bi bi-calendar-event text-primary"></i>
+                        <div>
+                            <small class="text-muted d-block">Fecha y hora</small>
+                            <strong>{{ evento.fecha_inicio|date:"d/m/Y" }}</strong> a las <strong>{{ evento.fecha_inicio|date:"H:i" }}</strong>
+                        </div>
+                    </div>
+                    
+                    <div class="evento-info-item">
+                        <i class="bi bi-geo-alt text-danger"></i>
+                        <div>
+                            <small class="text-muted d-block">Ubicación</small>
+                            <strong>{{ evento.ubicacion|truncatewords:4 }}</strong>
+                        </div>
+                    </div>
+                    
+                    <div class="evento-info-item">
+                        <i class="bi bi-people text-success"></i>
+                        <div class="flex-grow-1">
+                            <small class="text-muted d-block">Disponibilidad</small>
+                            <div class="d-flex align-items-center justify-content-between">
+                                <span class="badge bg-info badge-capacidad">
+                                    {{ evento.total_inscritos }}/{{ evento.capacidad_maxima }} inscritos
+                                </span>
+                                <small class="text-muted">
+                                    {% widthratio evento.capacidad_maxima|add:"-"|add:evento.total_inscritos evento.capacidad_maxima 100 %}% disponible
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="evento-footer">
+                {% if evento.id in mis_eventos %}
+                <div class="d-flex gap-2">
+                    <button class="btn btn-inscrito flex-grow-1" disabled>
+                        <i class="bi bi-check-circle-fill"></i> Ya estás inscrito
+                    </button>
+                    <a href="{% url 'detalle_evento' evento.id %}" class="btn btn-primary">
+                        <i class="bi bi-eye"></i> Ver
+                    </a>
+                </div>
+                {% else %}
+                <a href="{% url 'inscribir_evento' evento.id %}" class="btn btn-inscribir w-100">
+                    <i class="bi bi-plus-circle"></i> Inscribirme ahora
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body empty-state-eventos">
+                <i class="bi bi-calendar-x"></i>
+                <h4 class="mb-2">No hay eventos disponibles</h4>
+                <p class="mb-0">Por el momento no hay eventos activos. ¡Vuelve pronto para ver nuevas oportunidades!</p>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Stats Footer -->
+{% if eventos %}
+<div class="row mt-4">
+    <div class="col-md-4 mb-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center">
+                <i class="bi bi-calendar-check text-primary" style="font-size: 2rem;"></i>
+                <h4 class="mt-2 mb-0">{{ eventos|length }}</h4>
+                <small class="text-muted">Eventos Disponibles</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center">
+                <i class="bi bi-person-check text-success" style="font-size: 2rem;"></i>
+                <h4 class="mt-2 mb-0">{{ mis_eventos|length }}</h4>
+                <small class="text-muted">Mis Inscripciones</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center">
+                <i class="bi bi-star text-warning" style="font-size: 2rem;"></i>
+                <h4 class="mt-2 mb-0">Nuevo</h4>
+                <small class="text-muted">Más eventos próximamente</small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

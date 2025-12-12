@@ -1,0 +1,297 @@
+<!-- templates/login.html -->
+{% extends 'base.html' %}
+
+{% block title %}Iniciar Sesión - Sistema de Eventos{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        min-height: 100vh;
+    }
+    
+    .auth-container {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 1rem;
+    }
+    
+    .auth-card {
+        background: white;
+        border-radius: 1.5rem;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        overflow: hidden;
+        max-width: 450px;
+        width: 100%;
+        animation: slideUp 0.5s ease-out;
+    }
+    
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .auth-header {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        color: white;
+        padding: 3rem 2rem 2rem;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .auth-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        animation: pulse 4s ease-in-out infinite;
+    }
+    
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+    }
+    
+    .auth-icon {
+        width: 80px;
+        height: 80px;
+        background: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        font-size: 2.5rem;
+        color: #4facfe;
+        position: relative;
+        z-index: 1;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    
+    .auth-header h1 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 0 0 0.5rem;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .auth-header p {
+        margin: 0;
+        opacity: 0.95;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .auth-body {
+        padding: 2.5rem;
+    }
+    
+    .form-floating {
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-floating > .form-control {
+        border: 2px solid #e3e6f0;
+        border-radius: 0.75rem;
+        padding: 1rem 1rem 1rem 3rem;
+        height: auto;
+        transition: all 0.3s;
+    }
+    
+    .form-floating > .form-control:focus {
+        border-color: #4facfe;
+        box-shadow: 0 0 0 0.2rem rgba(79, 172, 254, 0.15);
+    }
+    
+    .form-floating > label {
+        padding: 1rem 1rem 1rem 3rem;
+        color: #858796;
+    }
+    
+    .input-icon {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #4facfe;
+        z-index: 4;
+        font-size: 1.25rem;
+    }
+    
+    .input-group-custom {
+        position: relative;
+    }
+    
+    .btn-login {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        border: none;
+        color: white;
+        font-weight: 600;
+        padding: 1rem;
+        border-radius: 0.75rem;
+        width: 100%;
+        font-size: 1.1rem;
+        transition: all 0.3s;
+        box-shadow: 0 4px 15px rgba(79, 172, 254, 0.4);
+        margin-top: 0.5rem;
+    }
+    
+    .btn-login:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(79, 172, 254, 0.5);
+        color: white;
+    }
+    
+    .auth-footer {
+        text-align: center;
+        padding: 1.5rem 2.5rem 2.5rem;
+        background: #f8f9fc;
+    }
+    
+    .auth-footer a {
+        color: #4facfe;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+    
+    .auth-footer a:hover {
+        color: #00f2fe;
+    }
+    
+    .remember-me {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 1rem 0;
+    }
+    
+    .remember-me input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+    }
+    
+    .divider {
+        display: flex;
+        align-items: center;
+        text-align: center;
+        margin: 1.5rem 0;
+        color: #858796;
+    }
+    
+    .divider::before,
+    .divider::after {
+        content: '';
+        flex: 1;
+        border-bottom: 1px solid #e3e6f0;
+    }
+    
+    .divider span {
+        padding: 0 1rem;
+        font-size: 0.875rem;
+    }
+    
+    .benefits {
+        display: flex;
+        justify-content: space-around;
+        margin-top: 2rem;
+        padding-top: 2rem;
+        border-top: 1px solid #e3e6f0;
+    }
+    
+    .benefit {
+        text-align: center;
+        flex: 1;
+    }
+    
+    .benefit i {
+        font-size: 1.75rem;
+        color: #4facfe;
+        margin-bottom: 0.5rem;
+    }
+    
+    .benefit small {
+        display: block;
+        color: #858796;
+        font-size: 0.85rem;
+    }
+</style>
+{% endblock %}
+
+{% block auth_content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="auth-icon">
+                <i class="bi bi-box-arrow-in-right"></i>
+            </div>
+            <h1>Bienvenido</h1>
+            <p>Inicia sesión para continuar</p>
+        </div>
+        
+        <div class="auth-body">
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="input-group-custom">
+                    <i class="bi bi-person-fill input-icon"></i>
+                    <div class="form-floating">
+                        <input type="text" name="username" class="form-control" id="username" placeholder="Usuario" required>
+                        <label for="username">Nombre de usuario</label>
+                    </div>
+                </div>
+                
+                <div class="input-group-custom">
+                    <i class="bi bi-lock-fill input-icon"></i>
+                    <div class="form-floating">
+                        <input type="password" name="password" class="form-control" id="password" placeholder="Contraseña" required>
+                        <label for="password">Contraseña</label>
+                    </div>
+                </div>
+                
+                <div class="remember-me">
+                    <input type="checkbox" id="remember" name="remember">
+                    <label for="remember" style="cursor: pointer; user-select: none;">Recordarme</label>
+                </div>
+                
+                <button type="submit" class="btn btn-login">
+                    <i class="bi bi-check-circle me-2"></i>Iniciar Sesión
+                </button>
+                
+                <div class="benefits">
+                    <div class="benefit">
+                        <i class="bi bi-calendar-event"></i>
+                        <small>Eventos</small>
+                    </div>
+                    <div class="benefit">
+                        <i class="bi bi-people"></i>
+                        <small>Comunidad</small>
+                    </div>
+                    <div class="benefit">
+                        <i class="bi bi-star"></i>
+                        <small>Experiencias</small>
+                    </div>
+                </div>
+            </form>
+        </div>
+        
+        <div class="auth-footer">
+            <p class="mb-0">¿No tienes una cuenta? <a href="{% url 'registro' %}">Regístrate gratis</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

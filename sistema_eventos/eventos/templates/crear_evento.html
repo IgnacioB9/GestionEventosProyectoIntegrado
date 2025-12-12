@@ -1,0 +1,288 @@
+<!-- templates/crear_evento.html -->
+{% extends 'base.html' %}
+
+{% block title %}Crear Evento{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 0.5rem 0.5rem 0 0;
+        margin: -1.25rem -1.25rem 1.5rem -1.25rem;
+    }
+    
+    .form-header h3 {
+        margin: 0;
+        font-weight: 600;
+    }
+    
+    .form-header p {
+        margin: 0.5rem 0 0 0;
+        opacity: 0.9;
+    }
+    
+    .form-section {
+        background: #f8f9fc;
+        padding: 1.5rem;
+        border-radius: 0.5rem;
+        margin-bottom: 1.5rem;
+        border-left: 4px solid #4e73df;
+    }
+    
+    .form-section-title {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #4e73df;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .form-label {
+        font-weight: 600;
+        color: #5a5c69;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .form-label i {
+        color: #4e73df;
+    }
+    
+    .form-control, .form-select {
+        border: 2px solid #e3e6f0;
+        border-radius: 0.5rem;
+        padding: 0.75rem 1rem;
+        transition: all 0.3s;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #4e73df;
+        box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.15);
+    }
+    
+    textarea.form-control {
+        min-height: 120px;
+    }
+    
+    .btn-create {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        padding: 0.75rem 2rem;
+        font-weight: 600;
+        border-radius: 0.5rem;
+        transition: all 0.3s;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    }
+    
+    .btn-create:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+    }
+    
+    .btn-cancel {
+        background: #e3e6f0;
+        border: none;
+        color: #5a5c69;
+        padding: 0.75rem 2rem;
+        font-weight: 600;
+        border-radius: 0.5rem;
+        transition: all 0.3s;
+    }
+    
+    .btn-cancel:hover {
+        background: #d1d3e2;
+        color: #3a3b45;
+    }
+    
+    .helper-text {
+        font-size: 0.85rem;
+        color: #858796;
+        margin-top: 0.25rem;
+    }
+    
+    .input-icon {
+        position: relative;
+    }
+    
+    .input-icon i {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #858796;
+    }
+    
+    .input-icon .form-control {
+        padding-left: 2.75rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="card shadow-lg border-0">
+            <div class="form-header">
+                <h3><i class="bi bi-calendar-plus"></i> Crear Nuevo Evento</h3>
+                <p>Complete el formulario para crear un evento increíble</p>
+            </div>
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <!-- Información Básica -->
+                    <div class="form-section">
+                        <div class="form-section-title">
+                            <i class="bi bi-info-circle-fill"></i>
+                            Información Básica
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <i class="bi bi-type"></i>
+                                Título del Evento
+                            </label>
+                            {{ form.titulo }}
+                            <div class="helper-text">Escribe un título atractivo y descriptivo</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <i class="bi bi-text-paragraph"></i>
+                                Descripción
+                            </label>
+                            {{ form.descripcion }}
+                            <div class="helper-text">Describe los detalles, agenda y qué pueden esperar los asistentes</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Fecha y Hora -->
+                    <div class="form-section">
+                        <div class="form-section-title">
+                            <i class="bi bi-calendar-event"></i>
+                            Fecha y Hora
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">
+                                    <i class="bi bi-calendar-check"></i>
+                                    Fecha y Hora de Inicio
+                                </label>
+                                {{ form.fecha_inicio }}
+                                <div class="helper-text">¿Cuándo comienza el evento?</div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">
+                                    <i class="bi bi-calendar-x"></i>
+                                    Fecha y Hora de Fin
+                                </label>
+                                {{ form.fecha_fin }}
+                                <div class="helper-text">¿Cuándo termina el evento?</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Ubicación y Capacidad -->
+                    <div class="form-section">
+                        <div class="form-section-title">
+                            <i class="bi bi-geo-alt-fill"></i>
+                            Ubicación y Capacidad
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <i class="bi bi-pin-map"></i>
+                                Ubicación
+                            </label>
+                            {{ form.ubicacion }}
+                            <div class="helper-text">Dirección completa o plataforma virtual (ej: Zoom, Google Meet)</div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">
+                                    <i class="bi bi-people"></i>
+                                    Capacidad Máxima
+                                </label>
+                                {{ form.capacidad_maxima }}
+                                <div class="helper-text">Número máximo de asistentes</div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">
+                                    <i class="bi bi-toggle-on"></i>
+                                    Estado del Evento
+                                </label>
+                                {{ form.estado }}
+                                <div class="helper-text">Estado inicial del evento</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Asignar Usuarios -->
+                    <div class="form-section">
+                        <div class="form-section-title">
+                            <i class="bi bi-person-check-fill"></i>
+                            Asignar Usuarios al Evento
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <i class="bi bi-people-fill"></i>
+                                Selecciona los usuarios que podrán ver este evento
+                            </label>
+                            <div style="max-height: 300px; overflow-y: auto; border: 2px solid #e3e6f0; border-radius: 0.5rem; padding: 1rem;">
+                                {% for usuario in usuarios %}
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" name="usuarios_asignados" value="{{ usuario.id }}" id="usuario_{{ usuario.id }}">
+                                    <label class="form-check-label" for="usuario_{{ usuario.id }}">
+                                        <strong>{{ usuario.username }}</strong> - {{ usuario.email }}
+                                    </label>
+                                </div>
+                                {% empty %}
+                                <p class="text-muted">No hay usuarios disponibles</p>
+                                {% endfor %}
+                            </div>
+                            <div class="helper-text">Solo los usuarios seleccionados podrán ver y registrarse en este evento</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Botones de Acción -->
+                    <div class="d-flex gap-3 justify-content-end pt-3">
+                        <a href="{% url 'panel_supervisor' %}" class="btn btn-cancel">
+                            <i class="bi bi-x-circle"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary btn-create">
+                            <i class="bi bi-check-circle"></i> Crear Evento
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Tips Card -->
+        <div class="card mt-4 border-0 shadow-sm">
+            <div class="card-body">
+                <h6 class="text-primary mb-3"><i class="bi bi-lightbulb"></i> Tips para crear un evento exitoso</h6>
+                <ul class="mb-0" style="line-height: 1.8;">
+                    <li>Usa un título claro y atractivo que describa el evento</li>
+                    <li>Incluye toda la información relevante en la descripción</li>
+                    <li>Verifica que las fechas y horarios sean correctos</li>
+                    <li>Considera la capacidad del lugar o plataforma</li>
+                    <li>Agrega detalles de contacto en la descripción si es necesario</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

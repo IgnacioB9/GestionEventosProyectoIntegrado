@@ -1,0 +1,489 @@
+<!-- templates/panel_supervisor.html -->
+{% extends 'base.html' %}
+
+{% block title %}Panel Supervisor{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 0.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    }
+    
+    .page-header h1 {
+        font-size: 1.75rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+    
+    .page-header p {
+        margin: 0;
+        opacity: 0.9;
+    }
+    
+    .stat-card {
+        border: none;
+        border-radius: 0.75rem;
+        padding: 1.5rem;
+        transition: all 0.3s;
+        box-shadow: 0 0.15rem 1.75rem 0 rgba(58,59,69,0.15);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+        background: currentColor;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 0.5rem 2rem 0 rgba(58,59,69,0.25);
+    }
+    
+    .stat-card.primary {
+        color: #4e73df;
+    }
+    
+    .stat-card.success {
+        color: #1cc88a;
+    }
+    
+    .stat-card.info {
+        color: #36b9cc;
+    }
+    
+    .stat-card.warning {
+        color: #f6c23e;
+    }
+    
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.75rem;
+        margin-bottom: 1rem;
+        opacity: 0.15;
+        position: absolute;
+        right: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+    
+    .stat-card.primary .stat-icon {
+        background: #4e73df;
+        color: #4e73df;
+    }
+    
+    .stat-card.success .stat-icon {
+        background: #1cc88a;
+        color: #1cc88a;
+    }
+    
+    .stat-card.info .stat-icon {
+        background: #36b9cc;
+        color: #36b9cc;
+    }
+    
+    .stat-card.warning .stat-icon {
+        background: #f6c23e;
+        color: #f6c23e;
+    }
+    
+    .stat-label {
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 0.5rem;
+    }
+    
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 0;
+    }
+    
+    .section-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #5a5c69;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .section-title::after {
+        content: '';
+        flex: 1;
+        height: 2px;
+        background: linear-gradient(to right, #e3e6f0, transparent);
+    }
+    
+    .table-card {
+        border: none;
+        border-radius: 0.75rem;
+        box-shadow: 0 0.15rem 1.75rem 0 rgba(58,59,69,0.15);
+        overflow: hidden;
+    }
+    
+    .table-card .card-header {
+        background: linear-gradient(135deg, #f8f9fc 0%, #e3e6f0 100%);
+        border: none;
+        padding: 1.25rem 1.5rem;
+        font-weight: 700;
+        color: #4e73df;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .table thead th {
+        background: #f8f9fc;
+        color: #858796;
+        font-weight: 700;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border: none;
+        padding: 1rem 1.25rem;
+    }
+    
+    .table tbody tr {
+        transition: all 0.3s;
+    }
+    
+    .table tbody tr:hover {
+        background: #f8f9fc;
+        transform: scale(1.01);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    
+    .table td {
+        vertical-align: middle;
+        padding: 1rem 1.25rem;
+        border-color: #e3e6f0;
+    }
+    
+    .badge-status {
+        padding: 0.5rem 1rem;
+        font-size: 0.75rem;
+        font-weight: 700;
+        border-radius: 2rem;
+        letter-spacing: 0.5px;
+    }
+    
+    .btn-action {
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 0.5rem;
+        transition: all 0.3s;
+        border: none;
+    }
+    
+    .btn-action:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    
+    .btn-action.btn-warning {
+        background: linear-gradient(135deg, #f6c23e 0%, #e8a60d 100%);
+    }
+    
+    .btn-action.btn-danger {
+        background: linear-gradient(135deg, #e74a3b 0%, #d32f2f 100%);
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+        color: #858796;
+    }
+    
+    .empty-state i {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        opacity: 0.3;
+    }
+    
+    .badge-role {
+        padding: 0.35rem 0.75rem;
+        border-radius: 0.35rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+    
+    .progress-bar-custom {
+        height: 8px;
+        border-radius: 1rem;
+        background: #e3e6f0;
+        overflow: hidden;
+        margin-top: 0.5rem;
+    }
+    
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #1cc88a 0%, #17a673 100%);
+        border-radius: 1rem;
+        transition: width 0.3s;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1><i class="bi bi-speedometer2"></i> Panel de Supervisor</h1>
+            <p>Gestiona eventos, usuarios y visualiza estadísticas del sistema</p>
+        </div>
+        <a href="{% url 'crear_evento' %}" class="btn btn-light btn-lg">
+            <i class="bi bi-plus-circle"></i> Nuevo Evento
+        </a>
+    </div>
+</div>
+
+<!-- Estadísticas -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stat-card primary">
+            <div class="stat-icon">
+                <i class="bi bi-calendar-event-fill"></i>
+            </div>
+            <div class="stat-label">Total Eventos</div>
+            <div class="stat-value">{{ estadisticas.total_eventos }}</div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stat-card success">
+            <div class="stat-icon">
+                <i class="bi bi-check-circle-fill"></i>
+            </div>
+            <div class="stat-label">Eventos Activos</div>
+            <div class="stat-value">{{ estadisticas.eventos_activos }}</div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stat-card info">
+            <div class="stat-icon">
+                <i class="bi bi-people-fill"></i>
+            </div>
+            <div class="stat-label">Total Usuarios</div>
+            <div class="stat-value">{{ estadisticas.total_usuarios }}</div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stat-card warning">
+            <div class="stat-icon">
+                <i class="bi bi-graph-up"></i>
+            </div>
+            <div class="stat-label">Tasa de Ocupación</div>
+            <div class="stat-value">
+                {% widthratio estadisticas.eventos_activos estadisticas.total_eventos|default:1 100 %}%
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Gestión de Eventos -->
+<h2 class="section-title">
+    <i class="bi bi-calendar3"></i>
+    Gestión de Eventos
+</h2>
+
+<div class="card table-card mb-4">
+    <div class="card-header">
+        <span><i class="bi bi-list-task"></i> Lista de Eventos</span>
+        <span class="badge bg-primary">{{ eventos|length }} eventos</span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Título</th>
+                        <th>Fecha Inicio</th>
+                        <th>Ubicación</th>
+                        <th>Capacidad</th>
+                        <th>Estado</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for evento in eventos %}
+                    <tr>
+                        <td>
+                            <strong>{{ evento.titulo }}</strong>
+                            <br>
+                            <small class="text-muted">Por {{ evento.creador.username }}</small>
+                        </td>
+                        <td>
+                            <i class="bi bi-calendar3 text-primary"></i>
+                            {{ evento.fecha_inicio|date:"d/m/Y" }}
+                            <br>
+                            <small class="text-muted">{{ evento.fecha_inicio|date:"H:i" }}</small>
+                        </td>
+                        <td>
+                            <i class="bi bi-geo-alt text-danger"></i>
+                            {{ evento.ubicacion|truncatewords:3 }}
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge bg-info">
+                                    {{ evento.total_inscritos }}/{{ evento.capacidad_maxima }}
+                                </span>
+                            </div>
+                        </td>
+                        <td>
+                            {% if evento.estado == 'activo' %}
+                            <span class="badge bg-success badge-status">
+                                <i class="bi bi-check-circle"></i> Activo
+                            </span>
+                            {% elif evento.estado == 'cancelado' %}
+                            <span class="badge bg-danger badge-status">
+                                <i class="bi bi-x-circle"></i> Cancelado
+                            </span>
+                            {% else %}
+                            <span class="badge bg-secondary badge-status">
+                                <i class="bi bi-flag"></i> Finalizado
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            <div class="d-flex gap-2 justify-content-center">
+                                <a href="{% url 'editar_evento' evento.id %}" 
+                                   class="btn btn-warning btn-action" 
+                                   title="Editar">
+                                    <i class="bi bi-pencil-fill text-white"></i>
+                                </a>
+                                <a href="{% url 'duplicar_evento' evento.id %}" 
+                                   class="btn btn-info btn-action" 
+                                   title="Duplicar"
+                                   style="background: linear-gradient(135deg, #36b9cc 0%, #2c9faf 100%);">
+                                    <i class="bi bi-files text-white"></i>
+                                </a>
+                                {% if not evento.recordatorio_enviado %}
+                                <a href="{% url 'enviar_recordatorio' evento.id %}" 
+                                   class="btn btn-primary btn-action" 
+                                   title="Enviar Recordatorio"
+                                   onclick="return confirm('¿Enviar recordatorio a todos los inscritos?')">
+                                    <i class="bi bi-bell-fill text-white"></i>
+                                </a>
+                                {% endif %}
+                                <a href="{% url 'eliminar_evento' evento.id %}" 
+                                   class="btn btn-danger btn-action" 
+                                   onclick="return confirm('¿Estás seguro de eliminar este evento?')"
+                                   title="Eliminar">
+                                    <i class="bi bi-trash-fill text-white"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="empty-state">
+                            <i class="bi bi-inbox"></i>
+                            <p class="mb-0">No hay eventos registrados</p>
+                            <small>Crea tu primer evento para comenzar</small>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Usuarios Registrados -->
+<h2 class="section-title">
+    <i class="bi bi-people"></i>
+    Usuarios Registrados
+</h2>
+
+<div class="card table-card">
+    <div class="card-header">
+        <span><i class="bi bi-person-badge"></i> Lista de Usuarios</span>
+        <span class="badge bg-info">{{ usuarios|length }} usuarios</span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Usuario</th>
+                        <th>Email</th>
+                        <th>Rol</th>
+                        <th>Fecha Registro</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for usuario in usuarios %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; color: white; font-weight: 700;">
+                                    {{ usuario.username|slice:":1"|upper }}
+                                </div>
+                                <strong>{{ usuario.username }}</strong>
+                            </div>
+                        </td>
+                        <td>
+                            <i class="bi bi-envelope text-primary"></i>
+                            {{ usuario.email }}
+                        </td>
+                        <td>
+                            {% if usuario.rol == 'admin' %}
+                            <span class="badge bg-danger badge-role">
+                                <i class="bi bi-shield-fill"></i> Administrador
+                            </span>
+                            {% else %}
+                            <span class="badge bg-primary badge-role">
+                                <i class="bi bi-person"></i> Usuario
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <i class="bi bi-calendar-plus text-success"></i>
+                            {{ usuario.fecha_registro|date:"d/m/Y H:i" }}
+                        </td>
+                        <td>
+                            {% if usuario.is_active %}
+                            <span class="badge bg-success">
+                                <i class="bi bi-check-circle"></i> Activo
+                            </span>
+                            {% else %}
+                            <span class="badge bg-secondary">
+                                <i class="bi bi-pause-circle"></i> Inactivo
+                            </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

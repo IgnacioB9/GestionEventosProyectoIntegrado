@@ -1,0 +1,133 @@
+<!-- templates/notificaciones.html -->
+{% extends 'base.html' %}
+
+{% block title %}Notificaciones{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header-notificaciones {
+        background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 0.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 15px rgba(250, 112, 154, 0.3);
+    }
+    
+    .notificacion-item {
+        border-left: 4px solid;
+        border-radius: 0.5rem;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        background: white;
+        box-shadow: 0 0.15rem 1.75rem 0 rgba(58,59,69,0.15);
+        transition: all 0.3s;
+    }
+    
+    .notificacion-item:hover {
+        transform: translateX(5px);
+        box-shadow: 0 0.5rem 2rem 0 rgba(58,59,69,0.25);
+    }
+    
+    .notificacion-item.creacion {
+        border-left-color: #1cc88a;
+    }
+    
+    .notificacion-item.modificacion {
+        border-left-color: #f6c23e;
+    }
+    
+    .notificacion-item.recordatorio {
+        border-left-color: #36b9cc;
+    }
+    
+    .notificacion-item.confirmacion {
+        border-left-color: #4e73df;
+    }
+    
+    .notificacion-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        margin-right: 1rem;
+    }
+    
+    .notificacion-item.creacion .notificacion-icon {
+        background: rgba(28, 200, 138, 0.1);
+        color: #1cc88a;
+    }
+    
+    .notificacion-item.modificacion .notificacion-icon {
+        background: rgba(246, 194, 62, 0.1);
+        color: #f6c23e;
+    }
+    
+    .notificacion-item.recordatorio .notificacion-icon {
+        background: rgba(54, 185, 204, 0.1);
+        color: #36b9cc;
+    }
+    
+    .notificacion-item.confirmacion .notificacion-icon {
+        background: rgba(78, 115, 223, 0.1);
+        color: #4e73df;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header-notificaciones">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1><i class="bi bi-bell-fill"></i> Notificaciones</h1>
+            <p class="mb-0">Mantente al día con tus eventos</p>
+        </div>
+        <div class="text-end">
+            <div style="font-size: 2rem; font-weight: 700;">{{ notificaciones|length }}</div>
+            <small>Notificaciones</small>
+        </div>
+    </div>
+</div>
+
+{% for notificacion in notificaciones %}
+<div class="notificacion-item {{ notificacion.tipo }}">
+    <div class="d-flex">
+        <div class="notificacion-icon">
+            {% if notificacion.tipo == 'creacion' %}
+            <i class="bi bi-plus-circle-fill"></i>
+            {% elif notificacion.tipo == 'modificacion' %}
+            <i class="bi bi-pencil-square"></i>
+            {% elif notificacion.tipo == 'recordatorio' %}
+            <i class="bi bi-bell-fill"></i>
+            {% else %}
+            <i class="bi bi-check-circle-fill"></i>
+            {% endif %}
+        </div>
+        
+        <div class="flex-grow-1">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <h6 class="mb-1">{{ notificacion.get_tipo_display }}</h6>
+                    <p class="mb-2">{{ notificacion.mensaje }}</p>
+                    <small class="text-muted">
+                        <i class="bi bi-clock"></i> {{ notificacion.fecha_creacion|date:"d/m/Y H:i" }}
+                    </small>
+                </div>
+                <span class="badge bg-primary">{{ notificacion.evento.titulo|truncatewords:3 }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% empty %}
+<div class="card border-0 shadow-sm">
+    <div class="card-body text-center py-5">
+        <i class="bi bi-bell-slash" style="font-size: 5rem; opacity: 0.3;"></i>
+        <h4 class="mt-3">No tienes notificaciones</h4>
+        <p class="text-muted">Cuando haya novedades, aparecerán aquí</p>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,142 @@
+<!-- templates/detalle_evento.html -->
+{% extends 'base.html' %}
+
+{% block title %}{{ evento.titulo }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header-detalle {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2.5rem;
+        border-radius: 0.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    }
+    
+    .detalle-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 2rem;
+        box-shadow: 0 0.15rem 1.75rem 0 rgba(58,59,69,0.15);
+        margin-bottom: 1.5rem;
+    }
+    
+    .inscrito-item {
+        border-left: 4px solid #1cc88a;
+        padding: 1rem;
+        margin-bottom: 0.75rem;
+        background: #f8f9fc;
+        border-radius: 0.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .invitacion-item {
+        border-left: 4px solid #f6c23e;
+        padding: 1rem;
+        margin-bottom: 0.75rem;
+        background: #fff3cd;
+        border-radius: 0.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header-detalle">
+    <div class="d-flex justify-content-between align-items-start">
+        <div>
+            <h1>{{ evento.titulo }}</h1>
+            <p class="mb-2">{{ evento.descripcion }}</p>
+            <div class="d-flex gap-4 mt-3">
+                <span><i class="bi bi-calendar3"></i> {{ evento.fecha_inicio|date:"d/m/Y H:i" }}</span>
+                <span><i class="bi bi-geo-alt"></i> {{ evento.ubicacion }}</span>
+                <span><i class="bi bi-people"></i> {{ inscripciones|length }}/{{ evento.capacidad_maxima }}</span>
+            </div>
+        </div>
+        {% if not esta_inscrito %}
+        <a href="{% url 'inscribir_evento' evento.id %}" class="btn btn-light btn-lg">
+            <i class="bi bi-plus-circle"></i> Inscribirme
+        </a>
+        {% else %}
+        <a href="{% url 'invitar_usuario' evento.id %}" class="btn btn-light btn-lg">
+            <i class="bi bi-person-plus"></i> Invitar a alguien
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <!-- Inscritos -->
+        <div class="detalle-card">
+            <h4 class="mb-3"><i class="bi bi-people-fill text-success"></i> Personas Inscritas ({{ inscripciones|length }})</h4>
+            {% for inscripcion in inscripciones %}
+            <div class="inscrito-item">
+                <div>
+                    <strong>{{ inscripcion.usuario.username }}</strong>
+                    <br>
+                    <small class="text-muted">{{ inscripcion.usuario.email }}</small>
+                    {% if inscripcion.invitado_por %}
+                    <br>
+                    <small class="text-info"><i class="bi bi-person-check"></i> Invitado por {{ inscripcion.invitado_por.username }}</small>
+                    {% endif %}
+                </div>
+                {% if inscripcion.confirmado %}
+                <span class="badge bg-success">Confirmado</span>
+                {% else %}
+                <span class="badge bg-warning">Pendiente</span>
+                {% endif %}
+            </div>
+            {% empty %}
+            <p class="text-muted">Aún no hay personas inscritas</p>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <!-- Invitaciones Pendientes -->
+        <div class="detalle-card">
+            <h5 class="mb-3"><i class="bi bi-envelope-fill text-warning"></i> Invitaciones Enviadas</h5>
+            {% for invitacion in invitaciones %}
+            <div class="invitacion-item">
+                <strong>{{ invitacion.nombre_invitado }}</strong>
+                <br>
+                <small>{{ invitacion.correo_invitado }}</small>
+                <br>
+                <small class="text-muted">Por {{ invitacion.invitado_por.username }}</small>
+                <br>
+                <span class="badge bg-{% if invitacion.estado == 'aceptada' %}success{% elif invitacion.estado == 'rechazada' %}danger{% else %}warning{% endif %} mt-1">
+                    {{ invitacion.get_estado_display }}
+                </span>
+            </div>
+            {% empty %}
+            <p class="text-muted">No hay invitaciones</p>
+            {% endfor %}
+        </div>
+        
+        <!-- Info del Evento -->
+        <div class="detalle-card">
+            <h5 class="mb-3"><i class="bi bi-info-circle-fill text-primary"></i> Información</h5>
+            <div class="mb-2">
+                <small class="text-muted">Creado por</small>
+                <br>
+                <strong>{{ evento.creador.username }}</strong>
+            </div>
+            <div class="mb-2">
+                <small class="text-muted">Fecha de creación</small>
+                <br>
+                <strong>{{ evento.fecha_creacion|date:"d/m/Y H:i" }}</strong>
+            </div>
+            <div class="mb-2">
+                <small class="text-muted">Estado</small>
+                <br>
+                <span class="badge bg-{% if evento.estado == 'activo' %}success{% elif evento.estado == 'cancelado' %}danger{% else %}secondary{% endif %}">
+                    {{ evento.get_estado_display }}
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

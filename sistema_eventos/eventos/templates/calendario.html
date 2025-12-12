@@ -1,0 +1,183 @@
+{% extends 'base.html' %}
+
+{% block title %}Panel de Eventos{% endblock %}
+
+{% block extra_css %}
+<link href='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.css' rel='stylesheet' />
+<style>
+    .page-header-eventos {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 0.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    }
+    
+    .calendario-container {
+        background: white;
+        border-radius: 1rem;
+        padding: 2rem;
+        box-shadow: 0 0.15rem 1.75rem 0 rgba(58,59,69,0.15);
+        margin-bottom: 2rem;
+    }
+    
+    #calendar {
+        max-width: 100%;
+        margin: 0 auto;
+    }
+    
+    .fc-event {
+        cursor: pointer;
+        border-radius: 4px;
+        padding: 2px 5px;
+        margin-bottom: 2px;
+    }
+    
+    .fc-event:hover {
+        opacity: 0.8;
+        transform: scale(1.02);
+        transition: all 0.2s;
+    }
+    
+    .fc-daygrid-event {
+        white-space: normal !important;
+    }
+    
+    .evento-list-container {
+        background: white;
+        border-radius: 1rem;
+        padding: 2rem;
+        box-shadow: 0 0.15rem 1.75rem 0 rgba(58,59,69,0.15);
+    }
+    
+    .evento-card {
+        border-left: 4px solid #667eea;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        background: #f8f9fc;
+        border-radius: 0.5rem;
+        transition: all 0.3s;
+    }
+    
+    .evento-card:hover {
+        background: white;
+        box-shadow: 0 0.15rem 1rem 0 rgba(58,59,69,0.1);
+        transform: translateX(5px);
+    }
+    
+    .evento-card.inscrito {
+        border-left-color: #28a745;
+        background: #f1f9f4;
+    }
+    
+    .badge-inscrito {
+        background: #28a745;
+        color: white;
+        padding: 0.25rem 0.75rem;
+        border-radius: 1rem;
+        font-size: 0.75rem;
+    }
+    
+    .badge-disponible {
+        background: #667eea;
+        color: white;
+        padding: 0.25rem 0.75rem;
+        border-radius: 1rem;
+        font-size: 0.75rem;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+    }
+    
+    .empty-state i {
+        font-size: 5rem;
+        opacity: 0.3;
+        color: #858796;
+    }
+
+    .bg-inscrito { background: #28a745; }
+    .bg-normal { background: #667eea; }
+
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header-eventos">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1><i class="bi bi-calendar-event"></i> Eventos Disponibles</h1>
+            <p class="mb-0">Descubre y únete a eventos increíbles</p>
+        </div>
+        <div class="text-end">
+            <div style="font-size: 2.5rem; font-weight: 700;">{{ eventos|length }}</div>
+            <small>Eventos activos</small>
+        </div>
+    </div>
+</div>
+
+<!-- Calendario Visual -->
+<div class="calendario-container">
+    <h3 class="mb-4">
+        <i class="bi bi-calendar3"></i> Calendario de Eventos
+    </h3>
+    <div id="calendar"></div>
+    
+    <div class="mt-4">
+        <small class="text-muted">
+            <span class="badge" style="background: #28a745;">█</span> Eventos en los que estás inscrito
+            <span class="ms-3 badge" style="background: #007bff;">█</span> Eventos disponibles
+        </small>
+    </div>
+</div>
+
+
+<script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js'></script>
+<script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/locales/es.global.min.js'></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var calendarEl = document.getElementById('calendar');
+        
+        var eventos = JSON.parse('{{ eventos_json|escapejs }}');
+        
+        var calendar = new FullCalendar.Calendar(calendarEl, {
+            initialView: 'dayGridMonth',
+            locale: 'es',
+            headerToolbar: {
+                left: 'prev,next today',
+                center: 'title',
+                right: 'dayGridMonth,timeGridWeek,listWeek'
+            },
+            buttonText: {
+                today: 'Hoy',
+                month: 'Mes',
+                week: 'Semana',
+                list: 'Lista'
+            },
+            events: eventos,
+            eventClick: function(info) {
+                info.jsEvent.preventDefault();
+                if (info.event.url) {
+                    window.location.href = info.event.url;
+                }
+            },
+            eventDidMount: function(info) {
+                var tooltip = info.event.extendedProps.description;
+                if (tooltip) {
+                    info.el.setAttribute('title', tooltip);
+                }
+            },
+            height: 'auto',
+            eventTimeFormat: {
+                hour: '2-digit',
+                minute: '2-digit',
+                meridiem: false
+            }
+        });
+        
+        calendar.render();
+    });
+</script>
+{% endblock %}
